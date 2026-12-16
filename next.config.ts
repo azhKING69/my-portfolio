@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
 
+const isVercel = process.env.VERCEL === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  ...(!isVercel
+    ? {
+        experimental: {
+          turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+        },
+      }
+    : {}),
   turbopack: {
     rules: {
       "*.css": {
