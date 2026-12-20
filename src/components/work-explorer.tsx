@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { TechLogos } from "@/components/tech-logos";
 
 export interface ExperienceDTO {
   id: number;
@@ -95,10 +96,10 @@ export function WorkExplorer({
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`-mb-px border-b-2 pb-2.5 text-sm transition-colors ${
+              className={`-mb-px border-b-2 pb-3 text-[15px] transition-colors hover:text-[var(--hover-fg)] ${
                 active
                   ? "border-[var(--accent)] font-medium text-[var(--fg)]"
-                  : "border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                  : "border-transparent text-[var(--fg-muted)]"
               }`}
             >
               {item.label}
@@ -110,7 +111,7 @@ export function WorkExplorer({
       {/* Professional Experience */}
       {showProfessional && (
         <section className="mt-10">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
             Experience &amp; Internships
           </h2>
 
@@ -122,38 +123,24 @@ export function WorkExplorer({
                 className="group block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)] sm:p-6"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-                  <h3 className="text-base font-semibold text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
-                    {exp.company}{" "}
-                    <span className="font-normal text-[var(--fg-muted)]">
-                      · {exp.role}
-                    </span>
+                  <h3 className="text-xl font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
+                    {exp.company}
                   </h3>
 
-                  <span className="font-mono text-xs tabular-nums text-[var(--fg-subtle)]">
-                    {exp.period}
+                  <span className="shrink-0 text-sm italic text-[var(--fg-muted)]">
+                    {exp.role}
                   </span>
                 </div>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--fg-muted)]">
                   {exp.summary}
                 </p>
 
-                <ul className="mt-3.5 space-y-1.5 border-t border-[var(--border)] pt-3.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-                  {exp.highlightsList.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-subtle)]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs">
-                  <span className="truncate font-mono text-[11px] text-[var(--fg-subtle)]">
-                    {exp.techList.join(" · ")}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5 text-sm">
+                  <TechLogos items={exp.techList} compact />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
                     Details
-                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </Link>
@@ -165,7 +152,7 @@ export function WorkExplorer({
       {/* Projects, Hackathons & Research */}
       {showProjects && (
         <section className="mt-12">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
             {tab === "projects"
               ? "Engineering Projects"
               : tab === "hackathon"
@@ -183,25 +170,23 @@ export function WorkExplorer({
                 className="group block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)] sm:p-6"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-                  <h3 className="text-base font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
+                  <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
                     {project.title}
                   </h3>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--fg-subtle)]">
+                  <span className="shrink-0 text-xs tracking-tight text-[var(--fg-subtle)]">
                     {CATEGORY_LABELS[project.category]} · {project.period}
                   </span>
                 </div>
 
-                <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+                <p className="mt-2 text-[15px] leading-relaxed text-[var(--fg-muted)]">
                   {project.tagline}
                 </p>
 
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs">
-                  <span className="truncate font-mono text-[11px] text-[var(--fg-subtle)]">
-                    {project.techList.join(" · ")}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5 text-sm">
+                  <TechLogos items={project.techList} compact />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
                     Read
-                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </Link>

@@ -8,12 +8,11 @@ import {
   CheckCircle2,
   ChevronDown,
   Code2,
+  FileText,
   Loader2,
   LogOut,
   Mail,
-  Pin,
   Plus,
-  Radio,
   RefreshCw,
   Save,
   Search,
@@ -24,6 +23,8 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { ResumeEditor } from "@/components/resume-editor";
+import type { ResumeDocumentData } from "@/lib/resume-types";
 import { formatDate, safeJsonParse } from "@/lib/utils";
 
 function SelectMenu<T extends string>({
@@ -320,7 +321,13 @@ function SearchPicker({
   );
 }
 
-type Tab = "updates" | "writing" | "projects" | "about" | "profile" | "inbox";
+type Tab =
+  | "writing"
+  | "projects"
+  | "about"
+  | "resume"
+  | "profile"
+  | "inbox";
 
 interface AdminSnapshot {
   profile: {
@@ -433,11 +440,12 @@ interface AdminSnapshot {
     createdAt: Date | string;
   }>;
   hasCustomResume: boolean;
+  resumeDocument: ResumeDocumentData;
 }
 
 export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("updates");
+  const [tab, setTab] = useState<Tab>("writing");
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(
     null
   );
@@ -456,15 +464,6 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
       setTimeout(() => setSavedFeedback(null), 3500);
     }
   };
-
-  // --- Updates State ---
-  const [updateCategory, setUpdateCategory] =
-    useState<AdminSnapshot["updates"][number]["category"]>("TIL");
-  const [updateTitle, setUpdateTitle] = useState("");
-  const [updateContent, setUpdateContent] = useState("");
-  const [updateLinkUrl, setUpdateLinkUrl] = useState("");
-  const [updateLinkLabel, setUpdateLinkLabel] = useState("");
-  const [updatePinned, setUpdatePinned] = useState(false);
 
   // --- Writing State ---
   const [editingPostId, setEditingPostId] = useState<number | null>(null);
@@ -584,54 +583,6 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
     router.push("/");
-    router.refresh();
-  };
-
-  // Update Handlers
-  const submitUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingKey("update");
-    try {
-      const res = await fetch("/api/admin/updates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category: updateCategory,
-          title: updateTitle,
-          content: updateContent,
-          linkUrl: updateLinkUrl,
-          linkLabel: updateLinkLabel,
-          pinned: updatePinned,
-        }),
-      });
-      if (res.ok) {
-        setUpdateTitle("");
-        setUpdateContent("");
-        setUpdateLinkUrl("");
-        setUpdateLinkLabel("");
-        setUpdatePinned(false);
-        notify("Update published!", "update");
-        router.refresh();
-      } else {
-        notify("Failed to publish update.", "update", true);
-      }
-    } finally {
-      setSavingKey(null);
-    }
-  };
-
-  const togglePin = async (id: number, pinned: boolean) => {
-    await fetch("/api/admin/updates", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, pinned: !pinned }),
-    });
-    router.refresh();
-  };
-
-  const deleteUpdate = async (id: number) => {
-    await fetch(`/api/admin/updates?id=${id}`, { method: "DELETE" });
-    notify("Update deleted.");
     router.refresh();
   };
 
@@ -1100,7 +1051,7 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6">
+    <div className="w-full px-5 pb-16 pt-10 sm:px-8 lg:px-12 xl:px-16">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-center">
         <div>
@@ -1148,10 +1099,10 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
       <div className="mt-6 flex flex-wrap gap-2">
         {(
           [
-            { key: "updates", label: "Quick Updates", icon: <Radio className="h-3.5 w-3.5" /> },
             { key: "writing", label: "Writing Studio", icon: <BookOpen className="h-3.5 w-3.5" /> },
             { key: "projects", label: "Projects & Case Studies", icon: <Code2 className="h-3.5 w-3.5" /> },
             { key: "about", label: "Experiences & About", icon: <Award className="h-3.5 w-3.5" /> },
+            { key: "resume", label: "Resume Studio", icon: <FileText className="h-3.5 w-3.5" /> },
             { key: "profile", label: "Profile & Hero", icon: <User className="h-3.5 w-3.5" /> },
             {
               key: "inbox",
@@ -1176,166 +1127,7 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
         ))}
       </div>
 
-      {/* TAB 1: QUICK UPDATES */}
-      {tab === "updates" && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <form
-            onSubmit={submitUpdate}
-            className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-2"
-          >
-            <h2 className="text-sm font-semibold text-[var(--fg)]">
-              Post a Quick Update
-            </h2>
-
-            <div className="grid grid-cols-2 items-end gap-3">
-              <div>
-                <label className="mb-1 block font-mono text-[11px] text-[var(--fg-muted)]">
-                  Category
-                </label>
-                <SelectMenu
-                  ariaLabel="Update category"
-                  value={updateCategory}
-                  onChange={setUpdateCategory}
-                  options={[
-                    { value: "TIL", label: "TIL" },
-                    { value: "Build", label: "Build" },
-                    { value: "CP", label: "CP" },
-                    { value: "Career", label: "Career" },
-                    { value: "Reading", label: "Reading" },
-                  ]}
-                />
-              </div>
-              <label className="flex h-9 items-center gap-2 text-xs text-[var(--fg-muted)]">
-                <input
-                  type="checkbox"
-                  checked={updatePinned}
-                  onChange={(e) => setUpdatePinned(e.target.checked)}
-                />
-                Pin to top
-              </label>
-            </div>
-
-            <div>
-              <label className="mb-1 block font-mono text-[11px] text-[var(--fg-muted)]">
-                Short Title (optional)
-              </label>
-              <input
-                value={updateTitle}
-                onChange={(e) => setUpdateTitle(e.target.value)}
-                placeholder="e.g. Solved Div 2 D with segment trees"
-                className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)]"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block font-mono text-[11px] text-[var(--fg-muted)]">
-                Update Content
-              </label>
-              <textarea
-                required
-                rows={4}
-                value={updateContent}
-                onChange={(e) => setUpdateContent(e.target.value)}
-                placeholder="Share a quick takeaway, benchmark, or milestone..."
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)]"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                value={updateLinkUrl}
-                onChange={(e) => setUpdateLinkUrl(e.target.value)}
-                placeholder="Link URL (optional)"
-                className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs text-[var(--fg)]"
-              />
-              <input
-                value={updateLinkLabel}
-                onChange={(e) => setUpdateLinkLabel(e.target.value)}
-                placeholder="Link Label (optional)"
-                className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-xs text-[var(--fg)]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingKey === "update"}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[var(--accent)] text-xs font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
-            >
-              {savingKey === "update" ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Plus className="h-3.5 w-3.5" />
-              )}
-              {savingKey === "update" ? "Publishing..." : "Publish Update"}
-            </button>
-            {savedFeedback?.key === "update" && (
-              <div
-                className={`flex items-center gap-1.5 text-xs font-medium ${
-                  savedFeedback.isError ? "text-red-400" : "text-emerald-400"
-                }`}
-              >
-                {savedFeedback.isError ? (
-                  <AlertCircle className="h-3.5 w-3.5" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )}
-                <span>{savedFeedback.text}</span>
-              </div>
-            )}
-          </form>
-
-          <div className="space-y-3 lg:col-span-3">
-            {snapshot.updates.map((u) => (
-              <div
-                key={u.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--fg-subtle)]">
-                    <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--accent)]">
-                      {u.category}
-                    </span>
-                    <span>{formatDate(u.createdAt)}</span>
-                  </div>
-                  {u.title && (
-                    <div className="mt-1.5 text-sm font-semibold text-[var(--fg)]">
-                      {u.title}
-                    </div>
-                  )}
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
-                    {u.content}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => togglePin(u.id, u.pinned)}
-                    title={u.pinned ? "Unpin" : "Pin"}
-                    className={`rounded border p-1.5 ${
-                      u.pinned
-                        ? "border-[var(--accent)] text-[var(--accent)]"
-                        : "border-[var(--border)] text-[var(--fg-subtle)]"
-                    }`}
-                  >
-                    <Pin className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteUpdate(u.id)}
-                    title="Delete"
-                    className="rounded border border-[var(--border)] p-1.5 text-[var(--fg-subtle)] hover:border-red-500/40 hover:text-red-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: WRITING STUDIO */}
+      {/* TAB 1: WRITING STUDIO */}
       {tab === "writing" && (
         <div className="mt-6 space-y-6">
           {/* Existing posts Google-style search dropdown */}
@@ -2471,56 +2263,40 @@ export function AdminStudio({ snapshot }: { snapshot: AdminSnapshot }) {
             </button>
           </div>
 
-          {/* Resume PDF Upload / Override */}
-          <div className="border-t border-[var(--border)] pt-5">
-            <h2 className="text-sm font-semibold text-[var(--fg)]">
-              Resume PDF (/resume &amp; Save PDF)
-            </h2>
-            <p className="mt-1 text-xs text-[var(--fg-muted)]">
-              {hasCustomResume
-                ? "Currently serving your uploaded custom PDF on /resume."
-                : "Currently generating /resume and Save PDF from your live database sections (Experience, Projects, Education, Honors). Upload a custom PDF below to override it."}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--fg)] hover:border-[var(--border-strong)]">
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  disabled={uploadingResume}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadResumePdf(file);
-                    e.target.value = "";
-                  }}
-                  className="hidden"
-                />
-                {uploadingResume ? "Uploading..." : "Upload Custom PDF"}
-              </label>
-
-              {hasCustomResume && (
-                <button
-                  type="button"
-                  disabled={uploadingResume}
-                  onClick={clearResumePdf}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-red-500/30 px-3 text-xs font-medium text-red-400 hover:bg-red-500/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Use Editable Resume Instead
-                </button>
-              )}
-
-              {savedFeedback?.key === "resume" && (
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                    savedFeedback.isError ? "text-red-400" : "text-emerald-400"
-                  }`}
-                >
-                  {savedFeedback.text}
-                </span>
-              )}
+          {/* Resume Studio Shortcut */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--fg)]">
+                Resume &amp; Custom PDF
+              </h2>
+              <p className="mt-1 text-xs text-[var(--fg-muted)]">
+                Edit resume header, add or reorder sections, edit bullets, or upload a custom PDF in Resume Studio.
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setTab("resume")}
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-medium text-[var(--fg)] hover:border-[var(--border-strong)]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Open Resume Studio
+            </button>
           </div>
         </form>
+      )}
+
+      {/* TAB 4B: RESUME STUDIO */}
+      {tab === "resume" && (
+        <ResumeEditor
+          initialDoc={snapshot.resumeDocument}
+          hasCustomResume={hasCustomResume}
+          uploadingResume={uploadingResume}
+          onUploadPdf={uploadResumePdf}
+          onClearPdf={clearResumePdf}
+          notify={notify}
+          savedFeedback={savedFeedback}
+          onSaved={() => router.refresh()}
+        />
       )}
 
       {/* TAB 5: CONTACT INBOX */}

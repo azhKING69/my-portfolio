@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { TechLogos } from "@/components/tech-logos";
 import { getProjectBySlug } from "@/lib/data";
 
 export async function generateMetadata({
@@ -40,17 +41,17 @@ async function ProjectCaseStudy({
   if (!project) notFound();
 
   return (
-    <article className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:px-6">
+    <article className="w-full px-5 pb-16 pt-12 sm:px-8 lg:px-12 xl:px-16">
       <Link
         href="/work"
-        className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-subtle)] transition-colors hover:text-[var(--fg)]"
+        className="inline-flex items-center gap-1.5 text-sm text-[var(--fg-subtle)] transition-colors hover:text-[var(--hover-fg)]"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         Back to Work
       </Link>
 
       <header className="mt-6 border-b border-[var(--border)] pb-8">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--fg-subtle)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-[var(--fg-subtle)]">
           <span>{project.period}</span>
           <span>·</span>
           <span className="capitalize">{project.category}</span>
@@ -62,14 +63,14 @@ async function ProjectCaseStudy({
           )}
         </div>
 
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--fg)] sm:text-4xl">
           {project.title}
         </h1>
-        <p className="mt-2.5 text-base leading-relaxed text-[var(--fg-muted)]">
+        <p className="mt-3 text-lg leading-relaxed text-[var(--fg-muted)]">
           {project.tagline}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
           {project.githubUrl && (
             <a
               href={project.githubUrl}
@@ -92,9 +93,7 @@ async function ProjectCaseStudy({
               <ArrowUpRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
             </a>
           )}
-          <span className="font-mono text-xs text-[var(--fg-subtle)]">
-            {project.techList.join(" · ")}
-          </span>
+          <TechLogos items={project.techList} showLabels />
         </div>
       </header>
 
@@ -103,10 +102,10 @@ async function ProjectCaseStudy({
         <div className="grid grid-cols-2 gap-6 border-b border-[var(--border)] py-6 sm:grid-cols-4">
           {project.metricsList.map((metric) => (
             <div key={metric.label}>
-              <div className="font-mono text-lg font-medium tabular-nums text-[var(--fg)]">
+              <div className="font-mono text-xl font-medium tabular-nums text-[var(--fg)]">
                 {metric.value}
               </div>
-              <div className="mt-0.5 text-xs text-[var(--fg-subtle)]">
+              <div className="mt-1 text-sm text-[var(--fg-subtle)]">
                 {metric.label}
               </div>
             </div>
@@ -124,12 +123,12 @@ async function ProjectCaseStudy({
         ].map((row) => (
           <div
             key={row.label}
-            className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[140px_1fr] sm:gap-6"
+            className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-6"
           >
-            <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
+            <h2 className="text-sm font-medium uppercase tracking-wider text-[var(--fg-subtle)]">
               {row.label}
             </h2>
-            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+            <p className="text-[15px] leading-relaxed text-[var(--fg-muted)]">
               {row.text}
             </p>
           </div>
@@ -138,7 +137,7 @@ async function ProjectCaseStudy({
 
       {/* Deep Dive */}
       <div className="mt-8">
-        <MarkdownRenderer content={project.content} className="max-w-[68ch]" />
+        <MarkdownRenderer content={project.content} className="max-w-[78ch]" />
       </div>
     </article>
   );
@@ -152,7 +151,7 @@ export default function ProjectDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+        <div className="w-full px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
           <div className="h-8 w-64 animate-pulse rounded bg-[var(--surface-muted)]" />
         </div>
       }

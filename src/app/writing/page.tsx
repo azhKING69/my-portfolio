@@ -16,9 +16,9 @@ async function WritingData() {
 
 export default function WritingPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:px-6 sm:pt-14">
+    <div className="w-full px-5 pb-16 pt-12 sm:px-8 sm:pt-14 lg:px-12 xl:px-16">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-[var(--fg)] sm:text-4xl">
           Writing
         </h1>
       </header>

@@ -8,18 +8,18 @@ export function PrintResumeButton() {
       <a
         href="/api/resume/pdf"
         download="Azizul_Hoque_Resume.pdf"
-        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--accent)] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+        className="inline-flex h-9 items-center gap-2 rounded-md bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--hover-fg)] dark:hover:text-zinc-950"
       >
-        <Download className="h-3.5 w-3.5" />
+        <Download className="h-4 w-4" />
         Save PDF
       </a>
       <button
         type="button"
         onClick={() => window.print()}
         title="Print"
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
+        className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--hover-fg)]/60 hover:text-[var(--hover-fg)]"
       >
-        <Printer className="h-3.5 w-3.5" />
+        <Printer className="h-4 w-4" />
         Print
       </button>
     </div>

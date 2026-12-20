@@ -14,7 +14,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1600);
       }}
-      className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 font-mono text-xs text-[var(--fg)] transition-colors hover:border-[var(--border-strong)]"
+      className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 font-mono text-sm text-[var(--fg)] transition-colors hover:border-[var(--hover-fg)]/60 hover:text-[var(--hover-fg)]"
     >
       {copied ? (
         <>

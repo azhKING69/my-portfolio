@@ -77,7 +77,7 @@ export function PostEngagement({
         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs tabular-nums transition-colors ${
           liked
             ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-            : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
+            : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--hover-fg)]/60 hover:text-[var(--hover-fg)]"
         }`}
       >
         <Heart className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} />

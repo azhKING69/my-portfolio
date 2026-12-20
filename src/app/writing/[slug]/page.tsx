@@ -70,17 +70,17 @@ async function ArticleBody({
   const headings = extractHeadings(post.content);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:px-6">
+    <div className="w-full px-5 pb-16 pt-12 sm:px-8 lg:px-12 xl:px-16">
       <Link
         href="/writing"
-        className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-subtle)] transition-colors hover:text-[var(--fg)]"
+        className="inline-flex items-center gap-1.5 text-sm text-[var(--fg-subtle)] transition-colors hover:text-[var(--hover-fg)]"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         Back to Writing
       </Link>
 
-      <header className="mt-6 max-w-2xl border-b border-[var(--border)] pb-8">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums text-[var(--fg-subtle)]">
+      <header className="mt-6 max-w-4xl border-b border-[var(--border)] pb-8">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm tracking-tight text-[var(--fg-subtle)]">
           <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
           <span>·</span>
           <span>{post.readingTime} min read</span>
@@ -88,10 +88,10 @@ async function ArticleBody({
           <span>{post.tagsList.join(" · ")}</span>
         </div>
 
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl sm:leading-[1.2]">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--fg)] sm:text-4xl sm:leading-[1.18]">
           {post.title}
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-[var(--fg-muted)]">
+        <p className="mt-3 text-lg leading-relaxed text-[var(--fg-muted)]">
           {post.excerpt}
         </p>
 
@@ -104,23 +104,23 @@ async function ArticleBody({
         </div>
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_200px]">
-        <article className="min-w-0 max-w-[66ch]">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <article className="min-w-0 max-w-[78ch]">
           <MarkdownRenderer content={post.content} />
         </article>
 
         {headings.length > 0 && (
           <aside className="hidden lg:block">
             <div className="sticky top-20 border-l border-[var(--border)] pl-4">
-              <div className="text-xs font-medium text-[var(--fg)]">
+              <div className="text-sm font-medium text-[var(--fg)]">
                 On this page
               </div>
-              <nav className="mt-3 space-y-2 text-xs">
+              <nav className="mt-3 space-y-2 text-sm">
                 {headings.map((h) => (
                   <a
                     key={h.id}
                     href={`#${h.id}`}
-                    className={`block leading-snug text-[var(--fg-subtle)] transition-colors hover:text-[var(--fg)] ${
+                    className={`block leading-snug text-[var(--fg-subtle)] transition-colors hover:text-[var(--hover-fg)] ${
                       h.level === 3 ? "pl-3" : ""
                     }`}
                   >
@@ -144,7 +144,7 @@ export default function ArticlePage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <div className="w-full px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
           <div className="h-8 w-80 animate-pulse rounded bg-[var(--surface-muted)]" />
         </div>
       }

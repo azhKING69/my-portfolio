@@ -141,3 +141,13 @@ export const resumeAssets = sqliteTable("resume_assets", {
   dataBase64: text("data_base64").notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
+
+export const resumeDocuments = sqliteTable("resume_documents", {
+  id: integer("id").primaryKey(),
+  fullName: text("full_name").notNull(),
+  subtitle: text("subtitle").notNull(),
+  contactLine: text("contact_line").notNull(),
+  summary: text("summary").notNull().default(""),
+  sectionsJson: text("sections_json").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});

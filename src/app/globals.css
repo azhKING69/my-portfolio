@@ -33,8 +33,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
 }
 
 html {
@@ -46,7 +46,7 @@ html {
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -74,8 +74,8 @@ body {
 /* Editorial Markdown Prose */
 .prose-editorial {
   color: var(--fg-muted);
-  font-size: 0.975rem;
-  line-height: 1.75;
+  font-size: 1.0625rem;
+  line-height: 1.78;
 }
 
 .prose-editorial h1,
@@ -88,13 +88,13 @@ body {
 }
 
 .prose-editorial h2 {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
 }
 
 .prose-editorial h3 {
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
   margin-top: 1.65rem;
   margin-bottom: 0.5rem;
 }
@@ -150,7 +150,7 @@ body {
 }
 
 .prose-editorial code:not(pre code) {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84em;
   padding: 0.12rem 0.35rem;
   border-radius: 0.25rem;
@@ -166,7 +166,7 @@ body {
   background-color: #0d1117;
   color: #e6edf3;
   overflow-x: auto;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84rem;
   line-height: 1.65;
 }

@@ -1,14 +1,6 @@
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import {
-  getCustomResumeAsset,
-  getEducationItems,
-  getExperiences,
-  getProjects,
-  getShelfItems,
-  getSiteProfile,
-  getSkillGroups,
-} from "@/lib/data";
+import { getCustomResumeAsset, getResumeDocument } from "@/lib/data";
 
 function toWinAnsi(text: string): string {
   return text
@@ -61,15 +53,7 @@ export async function GET(req: Request) {
     });
   }
 
-  const [profile, experiences, projects, education, skills, shelf] =
-    await Promise.all([
-      getSiteProfile(),
-      getExperiences(),
-      getProjects(),
-      getEducationItems(),
-      getSkillGroups(),
-      getShelfItems(),
-    ]);
+  const resume = await getResumeDocument();
 
   const pdfDoc = await PDFDocument.create();
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -97,6 +81,7 @@ export async function GET(req: Request) {
     color = rgb(0.1, 0.1, 0.12),
     indent = 0
   ) => {
+    if (!text.trim()) return;
     const font = bold ? fontBold : fontRegular;
     const lines = wrapText(text, maxWidth - indent, (s) =>
       font.widthOfTextAtSize(s, size)
@@ -135,72 +120,37 @@ export async function GET(req: Request) {
     y -= 13;
   };
 
-  if (profile) {
-    drawText(profile.name, 18, true, rgb(0.08, 0.08, 0.1));
-    drawText(
-      `${profile.currentRole} at ${profile.currentCompany} | ${profile.location}`,
-      10,
-      false,
-      rgb(0.32, 0.32, 0.36)
-    );
-    drawText(
-      `${profile.email}  |  ${profile.linkedinUrl.replace("https://", "")}  |  ${profile.githubUrl.replace("https://", "")}`,
-      8.8,
-      false,
-      rgb(0.4, 0.4, 0.44)
-    );
+  drawText(resume.fullName, 18, true, rgb(0.08, 0.08, 0.1));
+  if (resume.subtitle) {
+    drawText(resume.subtitle, 10, false, rgb(0.32, 0.32, 0.36));
+  }
+  if (resume.contactLine) {
+    drawText(resume.contactLine, 8.8, false, rgb(0.4, 0.4, 0.44));
+  }
+  if (resume.summary) {
+    y -= 4;
+    drawText(resume.summary, 9, false, rgb(0.25, 0.25, 0.28));
   }
 
-  const workExps = experiences.filter((e) => e.type !== "leadership");
-  if (workExps.length > 0) {
-    drawSectionHeader("Experience");
-    for (const exp of workExps) {
-      drawText(`${exp.role} - ${exp.company} (${exp.period})`, 10, true);
-      drawText(exp.summary, 9, false, rgb(0.28, 0.28, 0.32));
-      for (const h of exp.highlightsList.slice(0, 3)) {
-        drawText(`- ${h}`, 8.6, false, rgb(0.25, 0.25, 0.28), 10);
+  for (const section of resume.sections.filter((s) => s.visible)) {
+    drawSectionHeader(section.title);
+    for (const entry of section.entries) {
+      const heading = entry.period
+        ? `${entry.title} (${entry.period})`
+        : entry.title;
+      if (heading) {
+        drawText(heading, 10, true);
+      }
+      if (entry.subtitle) {
+        drawText(entry.subtitle, 9, false, rgb(0.28, 0.28, 0.32));
+      }
+      for (const bullet of entry.bullets) {
+        drawText(`- ${bullet}`, 8.6, false, rgb(0.25, 0.25, 0.28), 10);
+      }
+      if (entry.footer) {
+        drawText(entry.footer, 8.2, false, rgb(0.42, 0.42, 0.46));
       }
       y -= 4;
-    }
-  }
-
-  if (projects.length > 0) {
-    drawSectionHeader("Selected Projects & Hackathons");
-    for (const proj of projects.slice(0, 5)) {
-      const suffix = proj.award ? ` (${proj.award})` : "";
-      drawText(`${proj.title}${suffix} | ${proj.period}`, 10, true);
-      drawText(proj.tagline, 8.8, false, rgb(0.28, 0.28, 0.32));
-      drawText(
-        `Stack: ${proj.techList.join(", ")}`,
-        8.2,
-        false,
-        rgb(0.42, 0.42, 0.46)
-      );
-      y -= 4;
-    }
-  }
-
-  if (education.length > 0) {
-    drawSectionHeader("Education");
-    for (const edu of education) {
-      drawText(`${edu.institution} (${edu.year})`, 9.5, true);
-      drawText(edu.detail, 8.8, false, rgb(0.3, 0.3, 0.34));
-      y -= 2;
-    }
-  }
-
-  if (skills.length > 0) {
-    drawSectionHeader("Technical Stack");
-    for (const group of skills) {
-      drawText(`${group.label}: ${group.items}`, 8.8, false, rgb(0.25, 0.25, 0.28));
-    }
-  }
-
-  const honors = shelf.filter((s) => s.kind === "honor");
-  if (honors.length > 0) {
-    drawSectionHeader("Honors");
-    for (const h of honors) {
-      drawText(`- ${h.title} (${h.author})`, 8.8, false, rgb(0.25, 0.25, 0.28));
     }
   }
 

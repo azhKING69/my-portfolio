@@ -53,7 +53,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-4 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)]"
+          className="mt-4 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--hover-fg)]/60 hover:text-[var(--hover-fg)]"
         >
           Send another
         </button>
@@ -65,7 +65,7 @@ export function ContactForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block font-mono text-xs text-[var(--fg-muted)]">
+          <label className="mb-1.5 block font-mono text-sm text-[var(--fg-muted)]">
             Name
           </label>
           <input
@@ -73,11 +73,11 @@ export function ContactForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Jane Doe"
-            className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+            className="h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-[15px] text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1.5 block font-mono text-xs text-[var(--fg-muted)]">
+          <label className="mb-1.5 block font-mono text-sm text-[var(--fg-muted)]">
             Email
           </label>
           <input
@@ -86,13 +86,13 @@ export function ContactForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="jane@company.com"
-            className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+            className="h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-[15px] text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block font-mono text-xs text-[var(--fg-muted)]">
+        <label className="mb-1.5 block font-mono text-sm text-[var(--fg-muted)]">
           Subject
         </label>
         <input
@@ -100,12 +100,12 @@ export function ContactForm() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Engineering chat / Collaboration"
-          className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+          className="h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 text-[15px] text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="mb-1.5 block font-mono text-xs text-[var(--fg-muted)]">
+        <label className="mb-1.5 block font-mono text-sm text-[var(--fg-muted)]">
           Message
         </label>
         <textarea
@@ -114,20 +114,20 @@ export function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="What would you like to discuss?"
-          className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
+          className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[15px] text-[var(--fg)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
 
       {status === "error" && (
-        <p className="text-xs text-red-500">{errorMsg}</p>
+        <p className="text-sm text-red-500">{errorMsg}</p>
       )}
 
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[var(--hover-fg)] dark:hover:text-zinc-950 disabled:opacity-60"
       >
-        <Send className="h-3.5 w-3.5" />
+        <Send className="h-4 w-4" />
         {status === "sending" ? "Sending..." : "Send Message"}
       </button>
     </form>

@@ -8,12 +8,18 @@ import {
   posts,
   projects,
   resumeAssets,
+  resumeDocuments,
   shelfItems,
   siteProfile,
   skillGroups,
   updates,
 } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
+import {
+  buildDefaultResumeData,
+  parseResumeSections,
+  type ResumeDocumentData,
+} from "@/lib/resume-types";
 import { safeJsonParse } from "@/lib/utils";
 
 export interface ProjectMetric {
@@ -234,6 +240,7 @@ export async function getAdminSnapshot() {
     allSkills,
     messages,
     resumeAssetRows,
+    resumeDocRows,
   ] = await Promise.all([
     db.select().from(siteProfile).where(eq(siteProfile.id, 1)),
     db.select().from(experiences).orderBy(asc(experiences.sortOrder)),
@@ -245,7 +252,26 @@ export async function getAdminSnapshot() {
     db.select().from(skillGroups).orderBy(asc(skillGroups.sortOrder)),
     db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)),
     db.select({ id: resumeAssets.id }).from(resumeAssets).where(eq(resumeAssets.id, 1)),
+    db.select().from(resumeDocuments).where(eq(resumeDocuments.id, 1)),
   ]);
+
+  const savedDoc = resumeDocRows[0];
+  const resumeDocument: ResumeDocumentData = savedDoc
+    ? {
+        fullName: savedDoc.fullName,
+        subtitle: savedDoc.subtitle,
+        contactLine: savedDoc.contactLine,
+        summary: savedDoc.summary,
+        sections: parseResumeSections(savedDoc.sectionsJson),
+      }
+    : buildDefaultResumeData({
+        profile: profileRows[0] ?? null,
+        experiences: allExp,
+        projects: allProj,
+        education: allEducation,
+        skills: allSkills,
+        shelf: allShelf,
+      });
 
   return {
     profile: profileRows[0] ?? null,
@@ -258,7 +284,49 @@ export async function getAdminSnapshot() {
     skillGroups: allSkills,
     messages,
     hasCustomResume: resumeAssetRows.length > 0,
+    resumeDocument,
   };
+}
+
+export async function getResumeDocument(): Promise<ResumeDocumentData> {
+  "use cache";
+  cacheTag("portfolio");
+  cacheLife("minutes");
+
+  await ensureSeeded();
+  const rows = await db
+    .select()
+    .from(resumeDocuments)
+    .where(eq(resumeDocuments.id, 1));
+
+  if (rows[0]) {
+    return {
+      fullName: rows[0].fullName,
+      subtitle: rows[0].subtitle,
+      contactLine: rows[0].contactLine,
+      summary: rows[0].summary,
+      sections: parseResumeSections(rows[0].sectionsJson),
+    };
+  }
+
+  const [profile, experiencesList, projectsList, educationList, skillsList, shelfList] =
+    await Promise.all([
+      getSiteProfile(),
+      getExperiences(),
+      getProjects(),
+      getEducationItems(),
+      getSkillGroups(),
+      getShelfItems(),
+    ]);
+
+  return buildDefaultResumeData({
+    profile,
+    experiences: experiencesList,
+    projects: projectsList,
+    education: educationList,
+    skills: skillsList,
+    shelf: shelfList,
+  });
 }
 
 export async function hasCustomResumeAsset(): Promise<boolean> {
