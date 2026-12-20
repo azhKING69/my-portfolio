@@ -173,7 +173,7 @@ export function WorkExplorer({
                   <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--hover-fg)]">
                     {project.title}
                   </h3>
-                  <span className="shrink-0 text-xs tracking-tight text-[var(--fg-subtle)]">
+                  <span className="shrink-0 text-sm italic text-[var(--fg-muted)]">
                     {CATEGORY_LABELS[project.category]} · {project.period}
                   </span>
                 </div>
